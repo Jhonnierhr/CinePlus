@@ -1,0 +1,264 @@
+@{
+    ViewData["Title"] = "Panel de Administración - CinePlus";
+}
+
+<div class="admin-dashboard">
+    <div class="admin-header">
+        <h1>🛠️ Panel de Administración</h1>
+        <p>Gestiona películas, géneros y usuarios de CinePlus</p>
+    </div>
+
+    <!-- Estadísticas -->
+    <div class="stats-grid">
+        <div class="stat-card movies">
+            <div class="stat-icon">🎬</div>
+            <div class="stat-info">
+                <h3>@ViewBag.TotalMovies</h3>
+                <p>Películas</p>
+            </div>
+            <a href="/Admin/Movies" class="stat-link">Ver todas</a>
+        </div>
+
+        <div class="stat-card users">
+            <div class="stat-icon">👥</div>
+            <div class="stat-info">
+                <h3>@ViewBag.TotalUsers</h3>
+                <p>Usuarios</p>
+            </div>
+            <a href="/Admin/Users" class="stat-link">Gestionar</a>
+        </div>
+
+        <div class="stat-card genres">
+            <div class="stat-icon">📂</div>
+            <div class="stat-info">
+                <h3>@ViewBag.TotalGenres</h3>
+                <p>Géneros</p>
+            </div>
+            <a href="/Admin/Genres" class="stat-link">Configurar</a>
+        </div>
+
+        <div class="stat-card ratings">
+            <div class="stat-icon">⭐</div>
+            <div class="stat-info">
+                <h3>@ViewBag.TotalRatings</h3>
+                <p>Calificaciones</p>
+            </div>
+            <div class="stat-link">Total</div>
+        </div>
+    </div>
+
+    <!-- Accesos rápidos -->
+    <div class="quick-actions">
+        <h2>Acciones Rápidas</h2>
+        <div class="actions-grid">
+            <a href="/Admin/CreateMovie" class="action-card">
+                <div class="action-icon">➕</div>
+                <h3>Agregar Película</h3>
+                <p>Añadir nueva película al catálogo</p>
+            </a>
+
+            <a href="/Admin/Genres" class="action-card">
+                <div class="action-icon">📝</div>
+                <h3>Gestionar Géneros</h3>
+                <p>Crear y editar categorías</p>
+            </a>
+
+            <a href="/Admin/Users" class="action-card">
+                <div class="action-icon">👤</div>
+                <h3>Administrar Usuarios</h3>
+                <p>Ver y gestionar usuarios registrados</p>
+            </a>
+
+            <a href="/Movies/Index" class="action-card">
+                <div class="action-icon">🌐</div>
+                <h3>Ver Sitio Público</h3>
+                <p>Ir al catálogo de películas</p>
+            </a>
+        </div>
+    </div>
+
+    <!-- Mensajes -->
+    @if(TempData["Success"] != null)
+    {
+        <div class="alert success">@TempData["Success"]</div>
+    }
+    @if(TempData["Error"] != null)
+    {
+        <div class="alert error">@TempData["Error"]</div>
+    }
+</div>
+
+<style>
+.admin-dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.admin-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 15px;
+}
+
+.admin-header h1 {
+    margin: 0 0 10px 0;
+    font-size: 2.5em;
+}
+
+.admin-header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1.1em;
+}
+
+/* Estadísticas */
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 25px;
+    margin-bottom: 40px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 12px;
+    padding: 25px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    position: relative;
+    transition: transform 0.2s;
+}
+
+.stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+}
+
+.stat-card.movies { border-left: 5px solid #e74c3c; }
+.stat-card.users { border-left: 5px solid #3498db; }
+.stat-card.genres { border-left: 5px solid #f39c12; }
+.stat-card.ratings { border-left: 5px solid #2ecc71; }
+
+.stat-icon {
+    font-size: 3em;
+    opacity: 0.8;
+}
+
+.stat-info h3 {
+    font-size: 2.5em;
+    font-weight: bold;
+    margin: 0;
+    color: #333;
+}
+
+.stat-info p {
+    margin: 5px 0 0 0;
+    color: #666;
+    font-weight: 600;
+}
+
+.stat-link {
+    position: absolute;
+    bottom: 10px;
+    right: 15px;
+    color: #007bff;
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.9em;
+}
+
+.stat-link:hover {
+    color: #0056b3;
+    text-decoration: underline;
+}
+
+/* Acciones rápidas */
+.quick-actions h2 {
+    color: #333;
+    margin-bottom: 25px;
+    font-size: 1.8em;
+}
+
+.actions-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+}
+
+.action-card {
+    background: white;
+    border-radius: 12px;
+    padding: 30px;
+    text-decoration: none;
+    color: #333;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    transition: all 0.3s;
+    text-align: center;
+}
+
+.action-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+    color: #333;
+    text-decoration: none;
+}
+
+.action-icon {
+    font-size: 3em;
+    margin-bottom: 15px;
+    opacity: 0.8;
+}
+
+.action-card h3 {
+    margin: 0 0 10px 0;
+    color: #333;
+    font-size: 1.3em;
+}
+
+.action-card p {
+    margin: 0;
+    color: #666;
+    line-height: 1.4;
+}
+
+/* Alertas */
+.alert {
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+    font-weight: 500;
+}
+
+.alert.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .stats-grid, .actions-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .admin-header {
+        padding: 20px;
+    }
+    
+    .admin-header h1 {
+        font-size: 2em;
+    }
+}
+</style>

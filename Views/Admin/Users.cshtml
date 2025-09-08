@@ -1,0 +1,327 @@
+@model dynamic
+
+@{
+    ViewData["Title"] = "Gestionar Usuarios - Admin";
+}
+
+<div class="admin-users">
+    <div class="admin-header">
+        <h1>👥 Gestionar Usuarios</h1>
+        <p>Administra los usuarios registrados y sus permisos</p>
+    </div>
+
+    <!-- Tabla de usuarios -->
+    <div class="users-table-container">
+        <table class="users-table">
+            <thead>
+                <tr>
+                    <th>Usuario</th>
+                    <th>Email</th>
+                    <th>Registro</th>
+                    <th>Calificaciones</th>
+                    <th>Rol</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach(var user in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="user-info">
+                                <div class="username">@user.Username</div>
+                            </div>
+                        </td>
+                        <td>@user.Email</td>
+                        <td>@user.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <span class="ratings-count">@user.RatingsCount</span>
+                        </td>
+                        <td>
+                            @if(user.IsAdmin)
+                            {
+                                <span class="role-badge admin">🛠️ Admin</span>
+                            }
+                            else
+                            {
+                                <span class="role-badge user">👤 Usuario</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="action-buttons">
+                                @if(!user.IsAdmin)
+                                {
+                                    <form method="post" action="/Admin/MakeAdmin/@user.UserId" style="display: inline;"
+                                          onsubmit="return confirm('¿Promover a @user.Username como administrador?')">
+                                        <button type="submit" class="btn-promote" title="Promover a Admin">⬆️</button>
+                                    </form>
+                                }
+                                else
+                                {
+                                    <form method="post" action="/Admin/RemoveAdmin/@user.UserId" style="display: inline;"
+                                          onsubmit="return confirm('¿Quitar permisos de admin a @user.Username?')">
+                                        <button type="submit" class="btn-demote" title="Quitar Admin">⬇️</button>
+                                    </form>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación -->
+    @if(ViewBag.TotalPages > 1)
+    {
+        <div class="pagination">
+            @if(ViewBag.HasPrevious)
+            {
+                <a href="?page=@(ViewBag.CurrentPage - 1)" class="page-btn">« Anterior</a>
+            }
+            
+            @for(int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                if(i == ViewBag.CurrentPage)
+                {
+                    <span class="page-btn current">@i</span>
+                }
+                else
+                {
+                    <a href="?page=@i" class="page-btn">@i</a>
+                }
+            }
+            
+            @if(ViewBag.HasNext)
+            {
+                <a href="?page=@(ViewBag.CurrentPage + 1)" class="page-btn">Siguiente »</a>
+            }
+        </div>
+    }
+
+    <!-- Mensajes -->
+    @if(TempData["Success"] != null)
+    {
+        <div class="alert success">@TempData["Success"]</div>
+    }
+    @if(TempData["Error"] != null)
+    {
+        <div class="alert error">@TempData["Error"]</div>
+    }
+
+    <div class="admin-actions">
+        <a href="/Admin/Index" class="btn-back">← Volver al Panel</a>
+    </div>
+</div>
+
+<style>
+.admin-users {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.admin-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 30px;
+    background: linear-gradient(135deg, #3498db 0%, #2980b9 100%);
+    color: white;
+    border-radius: 15px;
+}
+
+.admin-header h1 {
+    margin: 0 0 10px 0;
+    font-size: 2.2em;
+}
+
+.admin-header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1.1em;
+}
+
+/* Tabla */
+.users-table-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.users-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.users-table thead {
+    background: #f8f9fa;
+}
+
+.users-table th {
+    padding: 15px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.users-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #dee2e6;
+    vertical-align: middle;
+}
+
+.users-table tr:hover {
+    background: #f8f9fa;
+}
+
+.user-info .username {
+    font-weight: 600;
+    color: #333;
+}
+
+.ratings-count {
+    background: #17a2b8;
+    color: white;
+    padding: 4px 8px;
+    border-radius: 12px;
+    font-size: 0.85em;
+    font-weight: 500;
+}
+
+.role-badge {
+    padding: 6px 12px;
+    border-radius: 15px;
+    font-size: 0.85em;
+    font-weight: 600;
+}
+
+.role-badge.admin {
+    background: #ffc107;
+    color: #333;
+}
+
+.role-badge.user {
+    background: #6c757d;
+    color: white;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-promote, .btn-demote {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1.1em;
+    transition: all 0.2s;
+}
+
+.btn-promote {
+    background: #28a745;
+    color: white;
+}
+
+.btn-promote:hover {
+    background: #218838;
+}
+
+.btn-demote {
+    background: #ffc107;
+    color: #333;
+}
+
+.btn-demote:hover {
+    background: #e0a800;
+}
+
+/* Paginación */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 30px 0;
+}
+
+.page-btn {
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #007bff;
+    transition: all 0.2s;
+}
+
+.page-btn:hover {
+    background: #007bff;
+    color: white;
+    text-decoration: none;
+}
+
+.page-btn.current {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+/* Alertas */
+.alert {
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+    font-weight: 500;
+}
+
+.alert.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.admin-actions {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.btn-back {
+    background: #6c757d;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-back:hover {
+    background: #545b62;
+    color: white;
+    text-decoration: none;
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .users-table-container {
+        overflow-x: auto;
+    }
+    
+    .users-table {
+        min-width: 800px;
+    }
+    
+    .pagination {
+        flex-wrap: wrap;
+    }
+}
+</style>

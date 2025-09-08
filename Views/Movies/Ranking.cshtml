@@ -1,0 +1,373 @@
+@model dynamic
+
+@{
+    ViewData["Title"] = "Top 5 Películas - CinePlus";
+}
+
+<div class="ranking-container">
+    <div class="ranking-header">
+        <h1>🏆 Top 5 Películas Mejor Calificadas</h1>
+        <p>Las películas con mayor promedio de calificaciones</p>
+        <a href="/Movies/Index" class="btn-back">← Volver a películas</a>
+    </div>
+
+    @{
+        bool hasMovies = false;
+        try 
+        {
+            if(Model != null)
+            {
+                foreach(var testItem in Model)
+                {
+                    hasMovies = true;
+                    break;
+                }
+            }
+        }
+        catch
+        {
+            hasMovies = false;
+        }
+    }
+
+    @if (hasMovies)
+    {
+        <div class="ranking-list">
+            @{int position = 1;}
+            @foreach(var item in Model)
+            {
+                <div class="ranking-item position-@position">
+                    <div class="position-number">
+                        <span class="position">@position</span>
+                        @if(position == 1)
+                        {
+                            <span class="crown">👑</span>
+                        }
+                    </div>
+                    
+                    <div class="movie-poster">
+                        <img src="@item.Movie.PosterUrl" alt="@item.Movie.Title" onerror="this.src='/images/no-poster.svg'">
+                    </div>
+                    
+                    <div class="movie-details">
+                        <h2 class="movie-title">@item.Movie.Title</h2>
+                        <div class="movie-meta">
+                            <span class="genre">@item.Movie.Genre.Name</span>
+                            <span class="director">Dir: @item.Movie.Director</span>
+                        </div>
+                        <p class="movie-synopsis">@item.Movie.Synopsis</p>
+                        
+                        <div class="rating-info">
+                            <div class="average-rating">
+                                <span class="rating-number">@item.AverageRating.ToString("F1")</span>
+                                <div class="stars">
+                                    @for(int i = 1; i <= 5; i++)
+                                    {
+                                        if(i <= Math.Round((double)item.AverageRating))
+                                        {
+                                            <span class="star filled">★</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="star">☆</span>
+                                        }
+                                    }
+                                </div>
+                            </div>
+                            <div class="rating-count">
+                                <span>@item.RatingCount calificaciones</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                position++;
+            }
+        </div>
+    }
+    else
+    {
+        <div class="no-rankings">
+            <h3>📽️ Aún no hay rankings disponibles</h3>
+            <p>Las películas necesitan tener al menos una calificación para aparecer en el ranking.</p>
+            <a href="/Movies/Index" class="btn-primary">Ir a calificar películas</a>
+        </div>
+    }
+</div>
+
+<style>
+.ranking-container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.ranking-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 30px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 12px;
+    position: relative;
+}
+
+.ranking-header h1 {
+    margin: 0 0 10px 0;
+    font-size: 2.5em;
+    font-weight: bold;
+}
+
+.ranking-header p {
+    margin: 0 0 20px 0;
+    opacity: 0.9;
+    font-size: 1.1em;
+}
+
+.btn-back {
+    display: inline-block;
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 25px;
+    text-decoration: none;
+    transition: all 0.3s;
+    font-weight: 500;
+}
+
+.btn-back:hover {
+    background: rgba(255, 255, 255, 0.3);
+    color: white;
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+.ranking-list {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.ranking-item {
+    display: flex;
+    background: white;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: all 0.3s;
+    position: relative;
+}
+
+.ranking-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.15);
+}
+
+/* Posiciones especiales */
+.position-1 {
+    border: 3px solid #ffd700;
+    background: linear-gradient(45deg, #fff9e6, #ffffff);
+}
+
+.position-2 {
+    border: 2px solid #c0c0c0;
+}
+
+.position-3 {
+    border: 2px solid #cd7f32;
+}
+
+.position-number {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    min-width: 80px;
+    padding: 20px;
+    position: relative;
+}
+
+.position-1 .position-number {
+    background: linear-gradient(135deg, #ffd700, #ffed4e);
+}
+
+.position-2 .position-number {
+    background: linear-gradient(135deg, #c0c0c0, #e8e8e8);
+}
+
+.position-3 .position-number {
+    background: linear-gradient(135deg, #cd7f32, #daa520);
+}
+
+.position-number .position {
+    font-size: 2em;
+    font-weight: bold;
+    color: white;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.crown {
+    position: absolute;
+    top: -10px;
+    font-size: 1.5em;
+}
+
+.movie-poster {
+    width: 120px;
+    height: 160px;
+    flex-shrink: 0;
+}
+
+.movie-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.movie-details {
+    flex: 1;
+    padding: 25px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+}
+
+.movie-title {
+    font-size: 1.8em;
+    font-weight: bold;
+    color: #333;
+    margin: 0 0 10px 0;
+}
+
+.movie-meta {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 15px;
+}
+
+.genre {
+    color: #007bff;
+    font-weight: 600;
+    background: #e7f3ff;
+    padding: 4px 12px;
+    border-radius: 15px;
+    font-size: 0.9em;
+}
+
+.director {
+    color: #666;
+    font-style: italic;
+}
+
+.movie-synopsis {
+    color: #555;
+    line-height: 1.5;
+    margin-bottom: 20px;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.rating-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #f8f9fa;
+    padding: 15px 20px;
+    border-radius: 10px;
+    margin-top: auto;
+}
+
+.average-rating {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+}
+
+.rating-number {
+    font-size: 2em;
+    font-weight: bold;
+    color: #ffc107;
+    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.stars {
+    display: flex;
+    gap: 2px;
+}
+
+.star {
+    font-size: 1.5em;
+    color: #ddd;
+}
+
+.star.filled {
+    color: #ffc107;
+}
+
+.rating-count {
+    text-align: right;
+    color: #666;
+    font-size: 0.9em;
+}
+
+.no-rankings {
+    text-align: center;
+    padding: 80px 20px;
+    color: #666;
+}
+
+.no-rankings h3 {
+    font-size: 2em;
+    margin-bottom: 20px;
+}
+
+.btn-primary {
+    display: inline-block;
+    background: #007bff;
+    color: white;
+    padding: 15px 30px;
+    border-radius: 25px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.3s;
+    margin-top: 20px;
+}
+
+.btn-primary:hover {
+    background: #0056b3;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .ranking-item {
+        flex-direction: column;
+    }
+    
+    .position-number {
+        min-width: auto;
+        padding: 15px;
+        flex-direction: row;
+        justify-content: center;
+    }
+    
+    .movie-poster {
+        width: 100%;
+        height: 200px;
+    }
+    
+    .rating-info {
+        flex-direction: column;
+        gap: 15px;
+        align-items: center;
+    }
+    
+    .rating-count {
+        text-align: center;
+    }
+}
+</style>

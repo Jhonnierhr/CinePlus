@@ -1,0 +1,436 @@
+@model IEnumerable<CinePlus.Models.Movie>
+
+@{
+    ViewData["Title"] = "Películas - CinePlus";
+}
+
+<div class="movies-container">
+    <h1>Películas</h1>
+    
+    <!-- Filtros -->
+    <div class="filters-section">
+        <form method="get" action="/Movies/Index" class="filters-form">
+            <div class="filter-group">
+                <label for="searchTitle">Buscar por título:</label>
+                <input type="text" id="searchTitle" name="searchTitle" value="@ViewBag.SearchTitle" placeholder="Nombre de la película">
+            </div>
+            
+            <div class="filter-group">
+                <label for="genreId">Filtrar por género:</label>
+                <select id="genreId" name="genreId">
+                    <option value="">Todos los géneros</option>
+                    @foreach(var genre in (IEnumerable<CinePlus.Models.Genre>)ViewBag.Genres)
+                    {
+                        <option value="@genre.GenreId" selected="@(ViewBag.SelectedGenreId == genre.GenreId)">
+                            @genre.Name
+                        </option>
+                    }
+                </select>
+            </div>
+            
+            <button type="submit" class="btn-filter">Filtrar</button>
+            <a href="/Movies/Index" class="btn-clear">Limpiar filtros</a>
+        </form>
+    </div>
+
+    @if (ViewBag.TotalPages > 0)
+    {
+        <!-- Grid de películas -->
+        <div class="movies-grid">
+            @foreach(var movie in Model)
+            {
+                <div class="movie-card">
+                    <div class="movie-poster">
+                        <img src="@movie.PosterUrl" alt="@movie.Title" onerror="this.src='/images/no-poster.svg'">
+                    </div>
+                    
+                    <div class="movie-info">
+                        <h3 class="movie-title">@movie.Title</h3>
+                        <p class="movie-genre">@movie.Genre.Name</p>
+                        <p class="movie-director">Dir: @movie.Director</p>
+                        <p class="movie-synopsis">@movie.Synopsis</p>
+                        
+                        <!-- Sistema de calificación -->
+                        <div class="rating-section">
+                            @{
+                                // Obtener calificación del usuario actual
+                                int? currentUserRating = null;
+                                if (User.Identity?.IsAuthenticated == true)
+                                {
+                                    var userIdClaim = User.FindFirst("UserId")?.Value;
+                                    if (!string.IsNullOrEmpty(userIdClaim))
+                                    {
+                                        var userId = int.Parse(userIdClaim);
+                                        var userRating = movie.Ratings.FirstOrDefault(r => r.UserId == userId);
+                                        if (userRating != null)
+                                        {
+                                            currentUserRating = (int)userRating.Score;
+                                        }
+                                    }
+                                }
+                            }
+                            
+                            <h4>@(currentUserRating.HasValue ? $"Tu calificación: {currentUserRating}★" : "Calificar:")</h4>
+                            <form method="post" action="/Movies/RateMovie" class="rating-form">
+                                <input type="hidden" name="movieId" value="@movie.MovieId">
+                                <div class="stars">
+                                    @for(int i = 1; i <= 5; i++)
+                                    {
+                                        <button type="submit" name="score" value="@i" 
+                                                class="star-btn @(currentUserRating.HasValue && i <= currentUserRating ? "star-filled" : "")">★</button>
+                                    }
+                                </div>
+                            </form>
+                            
+                            @{
+                                var avgRating = movie.Ratings.Any() ? movie.Ratings.Average(r => (double)r.Score) : 0;
+                                var ratingCount = movie.Ratings.Count();
+                            }
+                            
+                            @if(ratingCount > 0)
+                            {
+                                <p class="movie-rating">
+                                    Promedio: @avgRating.ToString("F1") ★ (@ratingCount calificaciones)
+                                </p>
+                            }
+                            else
+                            {
+                                <p class="movie-rating">Sin calificaciones aún</p>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- Paginación -->
+        <div class="pagination">
+            @if(ViewBag.HasPrevious)
+            {
+                <a href="?page=@(ViewBag.CurrentPage - 1)&searchTitle=@ViewBag.SearchTitle&genreId=@ViewBag.SelectedGenreId" class="page-btn">« Anterior</a>
+            }
+            
+            @for(int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                if(i == ViewBag.CurrentPage)
+                {
+                    <span class="page-btn current">@i</span>
+                }
+                else
+                {
+                    <a href="?page=@i&searchTitle=@ViewBag.SearchTitle&genreId=@ViewBag.SelectedGenreId" class="page-btn">@i</a>
+                }
+            }
+            
+            @if(ViewBag.HasNext)
+            {
+                <a href="?page=@(ViewBag.CurrentPage + 1)&searchTitle=@ViewBag.SearchTitle&genreId=@ViewBag.SelectedGenreId" class="page-btn">Siguiente »</a>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="no-results">
+            <h3>No se encontraron películas</h3>
+            <p>Intenta cambiar los filtros de búsqueda</p>
+        </div>
+    }
+
+    <!-- Mensajes de feedback -->
+    @if(TempData["Success"] != null)
+    {
+        <div class="alert success">@TempData["Success"]</div>
+    }
+    @if(TempData["Error"] != null)
+    {
+        <div class="alert error">@TempData["Error"]</div>
+    }
+</div>
+
+<style>
+/* CSS Grid adaptativo para las películas */
+.movies-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.filters-section {
+    background: #f8f9fa;
+    padding: 20px;
+    border-radius: 8px;
+    margin-bottom: 30px;
+}
+
+.filters-form {
+    display: flex;
+    gap: 20px;
+    align-items: end;
+    flex-wrap: wrap;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.filter-group label {
+    font-weight: bold;
+    color: #333;
+}
+
+.filter-group input, .filter-group select {
+    padding: 8px 12px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 14px;
+}
+
+.btn-filter, .btn-clear {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+    height: fit-content;
+}
+
+.btn-filter {
+    background: #007bff;
+    color: white;
+}
+
+.btn-clear {
+    background: #6c757d;
+    color: white;
+}
+
+/* Grid de películas - ADAPTATIVO */
+.movies-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.movie-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    transition: transform 0.2s;
+}
+
+.movie-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 6px 12px rgba(0, 0, 0, 0.15);
+}
+
+.movie-poster {
+    height: 200px;
+    overflow: hidden;
+}
+
+.movie-poster img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.movie-info {
+    padding: 20px;
+}
+
+.movie-title {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #333;
+    margin: 0 0 10px 0;
+}
+
+.movie-genre {
+    color: #007bff;
+    font-weight: 500;
+    margin: 5px 0;
+}
+
+.movie-director {
+    color: #666;
+    font-size: 0.9em;
+    margin: 5px 0;
+}
+
+.movie-synopsis {
+    color: #555;
+    font-size: 0.9em;
+    line-height: 1.4;
+    margin: 10px 0;
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+/* Sistema de calificación */
+.rating-section {
+    border-top: 1px solid #eee;
+    padding-top: 15px;
+    margin-top: 15px;
+}
+
+.rating-section h4 {
+    font-size: 0.9em;
+    margin: 0 0 10px 0;
+    color: #333;
+}
+
+.rating-form {
+    margin-bottom: 10px;
+}
+
+.stars {
+    display: flex;
+    gap: 2px;
+}
+
+.star-btn {
+    background: none;
+    border: none;
+    font-size: 1.5em;
+    color: #ddd;
+    cursor: pointer;
+    transition: color 0.2s;
+}
+
+.star-btn:hover {
+    color: #ffc107;
+    transform: scale(1.1);
+}
+
+.star-btn.star-filled {
+    color: #ffc107;
+    background: rgba(255, 193, 7, 0.1);
+    border-radius: 3px;
+}
+
+.movie-rating {
+    font-size: 0.85em;
+    color: #666;
+    margin: 5px 0 0 0;
+}
+
+/* Paginación */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 30px;
+}
+
+.page-btn {
+    padding: 8px 15px;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    text-decoration: none;
+    color: #007bff;
+    transition: all 0.2s;
+}
+
+.page-btn:hover {
+    background: #007bff;
+    color: white;
+}
+
+.page-btn.current {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+.no-results {
+    text-align: center;
+    padding: 50px;
+    color: #666;
+}
+
+/* Alertas */
+.alert {
+    padding: 15px;
+    margin: 20px 0;
+    border-radius: 4px;
+}
+
+.alert.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .filters-form {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .movies-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .pagination {
+        flex-wrap: wrap;
+    }
+}
+</style>
+
+<script>
+// Mejorar interacción con las estrellas
+document.addEventListener('DOMContentLoaded', function() {
+    const starButtons = document.querySelectorAll('.star-btn');
+    
+    starButtons.forEach(function(button) {
+        button.addEventListener('click', function(e) {
+            const score = this.value;
+            const movieTitle = this.closest('.movie-card').querySelector('.movie-title').textContent;
+            const currentRating = this.closest('.rating-section').querySelector('h4').textContent.includes('Tu calificación');
+            
+            const message = currentRating 
+                ? `¿Cambiar tu calificación de "${movieTitle}" a ${score} estrella(s)?`
+                : `¿Calificar "${movieTitle}" con ${score} estrella(s)?`;
+            
+            if (!confirm(message)) {
+                e.preventDefault();
+            }
+        });
+        
+        // Efecto hover para mostrar preview
+        button.addEventListener('mouseenter', function() {
+            const stars = this.closest('.stars').querySelectorAll('.star-btn');
+            const hoverValue = parseInt(this.value);
+            
+            stars.forEach(function(star, index) {
+                if (index < hoverValue) {
+                    star.style.color = '#ffc107';
+                } else {
+                    star.style.color = '#ddd';
+                }
+            });
+        });
+        
+        button.addEventListener('mouseleave', function() {
+            const stars = this.closest('.stars').querySelectorAll('.star-btn');
+            stars.forEach(function(star) {
+                star.style.color = ''; // Reset to CSS
+            });
+        });
+    });
+});
+</script>

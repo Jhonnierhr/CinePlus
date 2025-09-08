@@ -1,0 +1,333 @@
+@model IEnumerable<CinePlus.Models.Movie>
+
+@{
+    ViewData["Title"] = "Gestionar Películas - Admin";
+}
+
+<div class="admin-movies">
+    <div class="admin-header">
+        <h1>🎬 Gestionar Películas</h1>
+        <a href="/Admin/CreateMovie" class="btn-primary">➕ Agregar Película</a>
+    </div>
+
+    <!-- Tabla de películas -->
+    <div class="movies-table-container">
+        <table class="movies-table">
+            <thead>
+                <tr>
+                    <th>Póster</th>
+                    <th>Título</th>
+                    <th>Género</th>
+                    <th>Director</th>
+                    <th>Fecha</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach(var movie in Model)
+                {
+                    <tr>
+                        <td>
+                            <img src="@movie.PosterUrl" alt="@movie.Title" class="movie-thumbnail" onerror="this.src='/images/no-poster.svg'">
+                        </td>
+                        <td>
+                            <div class="movie-title">@movie.Title</div>
+                            <div class="movie-synopsis">@movie.Synopsis</div>
+                        </td>
+                        <td>
+                            <span class="genre-badge">@movie.Genre.Name</span>
+                        </td>
+                        <td>@movie.Director</td>
+                        <td>@movie.CreatedAt?.ToString("dd/MM/yyyy")</td>
+                        <td>
+                            <div class="action-buttons">
+                                <a href="/Admin/EditMovie/@movie.MovieId" class="btn-edit">✏️</a>
+                                <form method="post" action="/Admin/DeleteMovie/@movie.MovieId" style="display: inline;" 
+                                      onsubmit="return confirm('¿Estás seguro de eliminar esta película?')">
+                                    <button type="submit" class="btn-delete">🗑️</button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Paginación -->
+    @if(ViewBag.TotalPages > 1)
+    {
+        <div class="pagination">
+            @if(ViewBag.HasPrevious)
+            {
+                <a href="?page=@(ViewBag.CurrentPage - 1)" class="page-btn">« Anterior</a>
+            }
+            
+            @for(int i = 1; i <= ViewBag.TotalPages; i++)
+            {
+                if(i == ViewBag.CurrentPage)
+                {
+                    <span class="page-btn current">@i</span>
+                }
+                else
+                {
+                    <a href="?page=@i" class="page-btn">@i</a>
+                }
+            }
+            
+            @if(ViewBag.HasNext)
+            {
+                <a href="?page=@(ViewBag.CurrentPage + 1)" class="page-btn">Siguiente »</a>
+            }
+        </div>
+    }
+
+    <!-- Mensajes -->
+    @if(TempData["Success"] != null)
+    {
+        <div class="alert success">@TempData["Success"]</div>
+    }
+    @if(TempData["Error"] != null)
+    {
+        <div class="alert error">@TempData["Error"]</div>
+    }
+
+    <div class="admin-actions">
+        <a href="/Admin/Index" class="btn-back">← Volver al Panel</a>
+    </div>
+</div>
+
+<style>
+.admin-movies {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.admin-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.admin-header h1 {
+    margin: 0;
+    color: #333;
+    font-size: 2em;
+}
+
+.btn-primary {
+    background: #007bff;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: all 0.2s;
+}
+
+.btn-primary:hover {
+    background: #0056b3;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+/* Tabla */
+.movies-table-container {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    margin-bottom: 30px;
+}
+
+.movies-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.movies-table thead {
+    background: #f8f9fa;
+}
+
+.movies-table th {
+    padding: 15px 12px;
+    text-align: left;
+    font-weight: 600;
+    color: #333;
+    border-bottom: 2px solid #dee2e6;
+}
+
+.movies-table td {
+    padding: 15px 12px;
+    border-bottom: 1px solid #dee2e6;
+    vertical-align: middle;
+}
+
+.movies-table tr:hover {
+    background: #f8f9fa;
+}
+
+.movie-thumbnail {
+    width: 60px;
+    height: 90px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.movie-title {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.movie-synopsis {
+    color: #666;
+    font-size: 0.85em;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.genre-badge {
+    background: #007bff;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 15px;
+    font-size: 0.85em;
+    font-weight: 500;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-edit, .btn-delete {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 1.1em;
+    transition: all 0.2s;
+}
+
+.btn-edit {
+    background: #28a745;
+    color: white;
+    text-decoration: none;
+}
+
+.btn-edit:hover {
+    background: #218838;
+    color: white;
+    text-decoration: none;
+}
+
+.btn-delete {
+    background: #dc3545;
+    color: white;
+}
+
+.btn-delete:hover {
+    background: #c82333;
+}
+
+/* Paginación */
+.pagination {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin: 30px 0;
+}
+
+.page-btn {
+    padding: 10px 15px;
+    border: 1px solid #ddd;
+    border-radius: 6px;
+    text-decoration: none;
+    color: #007bff;
+    transition: all 0.2s;
+}
+
+.page-btn:hover {
+    background: #007bff;
+    color: white;
+    text-decoration: none;
+}
+
+.page-btn.current {
+    background: #007bff;
+    color: white;
+    border-color: #007bff;
+}
+
+/* Alertas */
+.alert {
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+    font-weight: 500;
+}
+
+.alert.success {
+    background: #d4edda;
+    color: #155724;
+    border: 1px solid #c3e6cb;
+}
+
+.alert.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+.admin-actions {
+    text-align: center;
+    margin-top: 30px;
+}
+
+.btn-back {
+    background: #6c757d;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s;
+}
+
+.btn-back:hover {
+    background: #545b62;
+    color: white;
+    text-decoration: none;
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .admin-header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+    
+    .movies-table-container {
+        overflow-x: auto;
+    }
+    
+    .movies-table {
+        min-width: 700px;
+    }
+    
+    .pagination {
+        flex-wrap: wrap;
+    }
+}
+</style>

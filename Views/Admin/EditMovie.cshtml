@@ -1,0 +1,237 @@
+@model CinePlus.Models.Movie
+
+@{
+    ViewData["Title"] = "Editar Película - Admin";
+}
+
+<div class="admin-form-container">
+    <div class="form-header">
+        <h1>✏️ Editar Película</h1>
+        <p>Modifique los datos de: <strong>@Model.Title</strong></p>
+    </div>
+
+    <form method="post" action="/Admin/EditMovie/@Model.MovieId" class="admin-form">
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="Title">Título *</label>
+                <input type="text" id="Title" name="Title" value="@Model.Title" required 
+                       placeholder="Ej: Avatar: El Camino del Agua">
+            </div>
+
+            <div class="form-group">
+                <label for="Director">Director *</label>
+                <input type="text" id="Director" name="Director" value="@Model.Director" required 
+                       placeholder="Ej: James Cameron">
+            </div>
+
+            <div class="form-group">
+                <label for="GenreId">Género *</label>
+                <select id="GenreId" name="GenreId" required>
+                    <option value="">Seleccione un género</option>
+                    @foreach(var genre in (IEnumerable<CinePlus.Models.Genre>)ViewBag.Genres)
+                    {
+                        <option value="@genre.GenreId" selected="@(Model.GenreId == genre.GenreId)">
+                            @genre.Name
+                        </option>
+                    }
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="PosterUrl">URL del Póster (opcional)</label>
+                <input type="text" id="PosterUrl" name="PosterUrl" 
+                       value="@(Model.PosterUrl == "/images/no-poster.svg" ? "" : Model.PosterUrl)" 
+                       placeholder="https://ejemplo.com/poster.jpg o déjalo vacío">
+                <small>URL de la imagen del póster. Si está vacío se usará una imagen por defecto.</small>
+            </div>
+
+            <div class="form-group full-width">
+                <label for="Synopsis">Sinopsis *</label>
+                <textarea id="Synopsis" name="Synopsis" required rows="4" 
+                          placeholder="Describe brevemente la trama de la película...">@Model.Synopsis</textarea>
+            </div>
+        </div>
+
+        <!-- Campos ocultos -->
+        <input type="hidden" name="MovieId" value="@Model.MovieId" />
+        <input type="hidden" name="CreatedAt" value="@Model.CreatedAt" />
+
+        <div class="form-actions">
+            <button type="submit" class="btn-primary">💾 Actualizar Película</button>
+            <a href="/Admin/Movies" class="btn-secondary">Cancelar</a>
+        </div>
+    </form>
+
+    <!-- Mensajes de error -->
+    @if(ViewBag.Error != null)
+    {
+        <div class="alert error">@ViewBag.Error</div>
+    }
+</div>
+
+<style>
+.admin-form-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 30px 20px;
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 40px;
+    padding: 30px;
+    background: linear-gradient(135deg, #ffc107 0%, #ff8c00 100%);
+    color: white;
+    border-radius: 15px;
+}
+
+.form-header h1 {
+    margin: 0 0 10px 0;
+    font-size: 2.2em;
+}
+
+.form-header p {
+    margin: 0;
+    opacity: 0.9;
+    font-size: 1.1em;
+}
+
+.admin-form {
+    background: white;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+}
+
+.form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 25px;
+    margin-bottom: 30px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: #333;
+    margin-bottom: 8px;
+    font-size: 0.95em;
+}
+
+.form-group input, .form-group select, .form-group textarea {
+    padding: 12px 15px;
+    border: 2px solid #e1e5e9;
+    border-radius: 8px;
+    font-size: 16px;
+    transition: border-color 0.3s;
+    font-family: inherit;
+}
+
+.form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    outline: none;
+    border-color: #ffc107;
+    box-shadow: 0 0 0 3px rgba(255, 193, 7, 0.1);
+}
+
+.form-group small {
+    margin-top: 5px;
+    color: #666;
+    font-size: 0.85em;
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 100px;
+    line-height: 1.5;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    padding-top: 20px;
+    border-top: 1px solid #eee;
+}
+
+.btn-primary {
+    background: #ffc107;
+    color: #333;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-primary:hover {
+    background: #e0a800;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(255, 193, 7, 0.3);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+    padding: 15px 30px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 600;
+    transition: all 0.3s;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+    color: white;
+    text-decoration: none;
+    transform: translateY(-2px);
+}
+
+/* Alertas */
+.alert {
+    padding: 15px 20px;
+    border-radius: 8px;
+    margin: 20px 0;
+    font-weight: 500;
+}
+
+.alert.error {
+    background: #f8d7da;
+    color: #721c24;
+    border: 1px solid #f5c6cb;
+}
+
+/* Responsive */
+@@media (max-width: 768px) {
+    .form-grid {
+        grid-template-columns: 1fr;
+        gap: 20px;
+    }
+    
+    .admin-form {
+        padding: 25px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+    
+    .form-header {
+        padding: 20px;
+    }
+    
+    .form-header h1 {
+        font-size: 1.8em;
+    }
+}
+</style>
