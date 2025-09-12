@@ -1,0 +1,69 @@
+﻿@model CinePlus.Models.GraficaViewModel
+
+@{
+    ViewData["Title"] = "Gráfica de Calificaciones";
+}
+
+<h2 class="text-center mt-4">@ViewData["Title"]</h2>
+
+<div class="d-flex justify-content-center">
+    <canvas id="miGrafica" width="600" height="400"></canvas>
+</div>
+
+<!-- Importar Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    // Recibir datos desde el modelo (serializados como JSON)
+    var labels = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.PeliculasNombres));
+    var data = @Html.Raw(System.Text.Json.JsonSerializer.Serialize(Model.Promedios));
+
+    var ctx = document.getElementById('miGrafica').getContext('2d');
+
+    new Chart(ctx, {
+        type: 'bar', // Cambia a 'pie', 'line', etc. si prefieres otro tipo
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Promedio de Calificaciones',
+                data: data,
+                backgroundColor: [
+                    'rgba(75, 192, 192, 0.6)',
+                    'rgba(255, 99, 132, 0.6)',
+                    'rgba(255, 206, 86, 0.6)',
+                    'rgba(54, 162, 235, 0.6)',
+                    'rgba(153, 102, 255, 0.6)',
+                    'rgba(255, 159, 64, 0.6)'
+                ],
+                borderColor: [
+                    'rgba(75, 192, 192, 1)',
+                    'rgba(255, 99, 132, 1)',
+                    'rgba(255, 206, 86, 1)',
+                    'rgba(54, 162, 235, 1)',
+                    'rgba(153, 102, 255, 1)',
+                    'rgba(255, 159, 64, 1)'
+                ],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    display: true,
+                    position: 'top'
+                },
+                title: {
+                    display: true,
+                    text: 'Promedio de Calificaciones por Película'
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 5 // 👈 ajusta si tus calificaciones son sobre 10 en vez de 5
+                }
+            }
+        }
+    });
+</script>

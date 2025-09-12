@@ -6,6 +6,10 @@
 
 <div class="movies-container">
     <h1>Películas</h1>
+
+    @* ver graficas *@
+    <a asp-controller="Movies" asp-action="Grafica" class="btn btn-primary">Ver Gráfica</a>
+
     
     <!-- Filtros -->
     <div class="filters-section">
@@ -72,6 +76,7 @@
                             
                             <h4>@(currentUserRating.HasValue ? $"Tu calificación: {currentUserRating}★" : "Calificar:")</h4>
                             <form method="post" action="/Movies/RateMovie" class="rating-form">
+                                @Html.AntiForgeryToken()
                                 <input type="hidden" name="movieId" value="@movie.MovieId">
                                 <div class="stars">
                                     @for(int i = 1; i <= 5; i++)
